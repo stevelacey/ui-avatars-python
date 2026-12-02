@@ -238,6 +238,38 @@ def test_unknown_host_raises(name):
         Avatars().build(name=name, host="notarehost")
 
 
+@mark.parametrize(
+    ("value", "expected"),
+    [
+        ("localhost", "https://localhost"),
+        ("localhost:3000", "https://localhost:3000"),
+        ("http://localhost:3000", "http://localhost:3000"),
+    ],
+)
+def test_localhost_is_allowed_without_a_dot(name, email, value, expected):
+    assert Avatars().build(name=name, host=value).startswith(f"{expected}/api/")
+    assert (
+        Avatars()
+        .build(name=name, mask="hexagon", proxy=value)
+        .startswith(f"{expected}/?url=")
+    )
+    assert (
+        Avatars()
+        .build(name=name, email=email, source=value)
+        .startswith(f"{expected}/avatar/")
+    )
+
+
+@mark.parametrize("value", ["gravtar", "http://gravtar", "notlocalhost:3000"])
+def test_other_dotless_values_still_raise(name, email, value):
+    with raises(ValueError, match="unknown host"):
+        Avatars().build(name=name, host=value)
+    with raises(ValueError, match="unknown proxy"):
+        Avatars().build(name=name, proxy=value)
+    with raises(ValueError, match="unknown source"):
+        Avatars().build(name=name, email=email, source=value)
+
+
 def test_default_wsrv_proxy_is_used(name):
     url = Avatars().build(name=name, mask="hexagon")
     assert url.startswith("https://wsrv.nl/?url=")

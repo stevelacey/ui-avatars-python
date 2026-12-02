@@ -5,7 +5,7 @@ from urllib.parse import quote, urlencode
 from tailwind_colors import TCH
 
 from ui_avatars.initials import generate_initials
-from ui_avatars.shortcuts import is_local
+from ui_avatars.shortcuts import is_known_host, is_local
 
 
 class Avatars:
@@ -112,10 +112,10 @@ class Avatars:
         if not name and not email:
             raise ValueError("requires at least one of name or email")
 
-        if host and "." not in host:
+        if host and not is_known_host(host):
             raise ValueError(f"unknown host: {host!r}")
 
-        if proxy and "." not in proxy:
+        if proxy and not is_known_host(proxy):
             raise ValueError(f"unknown proxy: {proxy!r}")
 
         if region and region not in ("eu", "na"):
@@ -124,7 +124,7 @@ class Avatars:
         if hash not in ("md5", "sha256"):
             raise ValueError(f"unknown hash: {hash!r}")
 
-        if origin and "." not in origin:
+        if origin and not is_known_host(origin):
             raise ValueError(f"unknown source: {source!r}")
 
         # The proxy can't reach relative or local images, so serve them as they are

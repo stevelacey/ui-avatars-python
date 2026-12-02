@@ -58,10 +58,18 @@ def avatar_url(
     )
 
 
-def is_local(url: str) -> bool:
-    if "://" not in url:
-        return True
+def hostname(url: str) -> str:
     authority = url.split("://", 1)[1].split("/")[0].split("?")[0].split("#")[0]
     host = authority.rsplit("@", 1)[-1]
     host = host[1:].split("]")[0] if host.startswith("[") else host.split(":")[0]
-    return bool(LOCAL_HOST.match(host.lower().rstrip(".")))
+    return host.lower().rstrip(".")
+
+
+def is_local(url: str) -> bool:
+    if "://" not in url:
+        return True
+    return bool(LOCAL_HOST.match(hostname(url)))
+
+
+def is_known_host(url: str) -> bool:
+    return "." in url or ("://" in url and hostname(url) == "localhost")
